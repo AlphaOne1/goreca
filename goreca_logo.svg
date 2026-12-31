@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- SPDX-FileCopyrightText: 2027 The goreca contributors.
+     SPDX-License-Identifier: MPL-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256" role="img" aria-label="goreca A+">
+  <title>goreca</title>
+  <defs><clipPath id="r"><rect width="64" height="64" rx="12"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="64" height="22" fill="#555"/>
+    <rect y="22" width="64" height="42" fill="#4c1"/>
+  </g>
+  <g fill="#fff" font-family="Verdana, DejaVu Sans, sans-serif" font-weight="bold" text-anchor="middle">
+    <text x="32" y="15.5" font-size="13">goreca</text>
+    <text x="32" y="53" font-size="27">A+</text>
+  </g>
+</svg>

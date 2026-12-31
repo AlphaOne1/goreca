@@ -1,0 +1,230 @@
+.\" SPDX-FileCopyrightText: 2027 The goreca contributors.
+.\" SPDX-License-Identifier: MPL-2.0
+.\" -*- mode: troff; coding: UTF-8 -*-
+.TH ${PROJECT_NAME_UC} 1 "${GIT_REF_DATE}" "Versión de ${PROJECT_NAME} ${GIT_TAG}" "${PROJECT_NAME}"
+.SH NOMBRE
+${EXEC_PREFIX} \- calificar proyectos de Go como Go Report Card
+.SH SINOPSIS
+.B ${EXEC_PREFIX}
+.RI [ opciones ]
+.RI [ directorio ]
+.br
+.B ${EXEC_PREFIX} run
+.RI [ opciones ]
+.RI [ directorio ]
+.br
+.B ${EXEC_PREFIX} version
+.RB [ \-short ]
+.br
+.B ${EXEC_PREFIX} help
+.SH DESCRIPCIÓN
+.I ${PROJECT_NAME}
+califica el proyecto de Go en
+.I directorio
+(por defecto, el directorio actual) con una nota entre A+ y F, como lo
+hacía Go Report Card, pero sin un servicio central.
+El análisis lo realiza
+.BR golangci\-lint (1)
+en la versión 2, que debe estar instalado; la comprobación del formato
+(\fBgofmt \-s\fR) está integrada.
+.PP
+El porcentaje de una comprobación es la proporción de archivos calificados
+sin hallazgos (en un proyecto de un solo archivo: la proporción de líneas
+sin hallazgos). La puntuación es la media ponderada de todas las
+comprobaciones. Las notas son A+ por encima del 90%, A por encima del 80%,
+B por encima del 70%, C por encima del 60%, D por encima del 50%,
+E por encima del 40% y F en los demás casos.
+.PP
+Se califican todos los archivos
+.IR .go ,
+excepto los de
+.IR vendor ,
+.IR testdata ,
+.IR third_party ,
+.I Godeps
+y de directorios que empiezan por un punto o un guion bajo, así como los
+archivos generados. Los repositorios con varios módulos de Go se califican
+por completo. Una configuración de golangci\-lint en el proyecto se ignora;
+la nota solo depende del nivel.
+.SH NIVELES
+.TP
+.B classic
+Las comprobaciones y ponderaciones de Go Report Card: gofmt \-s (30%),
+go vet (30%), gocyclo con complejidad mayor que 15 (10%),
+ineffassign (10%), licencia (5%) y misspell (solo informativo).
+Es el nivel por defecto.
+.TP
+.B normal
+golangci\-lint con su configuración predeterminada.
+.TP
+.B high
+golangci\-lint con casi todos los linters y ajustes estrictos.
+.TP
+.B extreme
+golangci\-lint con todos los linters, salvo los obsoletos que han sido
+sustituidos por un sucesor.
+.PP
+En los niveles distintos de
+.BR classic ,
+la puntuación se compone de gofmt (30%), golangci\-lint (65%) y
+licencia (5%). Un archivo no supera la comprobación de golangci\-lint en
+cuanto algún linter informa de un hallazgo en él.
+.SH OPCIONES
+.TP
+.BI \-d " directorio"
+Califica el proyecto en
+.IR directorio .
+También puede indicarse como argumento. Por defecto
+.BR . .
+.TP
+.BI \-level " nivel\fR, " \-l " nivel"
+Nivel de calificación:
+.BR classic ,
+.BR normal ,
+.B high
+o
+.BR extreme .
+Por defecto
+.BR classic .
+.TP
+.BI \-t " porcentaje"
+Termina con el estado 1 si la puntuación está por debajo de
+.I porcentaje
+(de 0 a 100). Por defecto
+.BR 0 .
+.TP
+.B \-v
+Muestra todos los hallazgos en el informe de texto.
+.TP
+.B \-j
+Escribe el informe JSON en la salida estándar en lugar del informe de texto.
+.TP
+.BI \-o " archivo"
+Escribe el informe JSON en
+.IR archivo .
+Es compatible con la salida de goreportcard\-cli.
+.TP
+.BI \-md " archivo"
+Escribe un informe en Markdown en
+.IR archivo .
+.TP
+.BI \-svg " archivo"
+Escribe una insignia SVG en
+.IR archivo .
+.TP
+.BI \-shields " archivo"
+Escribe un JSON de endpoint de shields.io para una insignia en
+.IR archivo .
+.TP
+.BI \-label " texto"
+Etiqueta de las insignias. Por defecto
+.BR "go report" ,
+seguida del nivel si no es
+.BR classic .
+.TP
+.BI \-badge\-url " URL"
+Imagen de insignia que se incrusta en el informe en Markdown.
+.TP
+.BI \-url\-base " URL"
+Prefijo de los enlaces a archivos en el informe en Markdown, p.\~ej.
+.IR https://github.com/owner/repo/blob/<commit>/ .
+.TP
+.BI \-outputs " archivo"
+Añade los resultados como líneas
+.I clave=valor
+(grade, score, files, issues, level) a
+.IR archivo ,
+p.\~ej. al archivo de salida de un paso de GitHub Actions.
+.TP
+.BI \-golangci\-lint " ruta"
+El ejecutable de golangci\-lint. Por defecto
+.B golangci\-lint
+en el
+.BR PATH .
+.TP
+.BI \-timeout " duración"
+Tiempo límite para cada ejecución de golangci\-lint, p.\~ej.
+.BR 10m ;
+.B 0
+lo desactiva. Por defecto
+.BR 30m .
+.TP
+.BR \-h ", " \-help
+Muestra una breve ayuda y termina.
+.PP
+Las opciones se comprueban antes de empezar la calificación: un valor no
+válido, un directorio de salida que no existe o no admite escritura, o la
+falta de golangci\-lint se notifican de inmediato.
+.SH ÓRDENES
+.TP
+.B run
+Califica el proyecto; equivale a llamar a
+.B ${EXEC_PREFIX}
+sin orden.
+.TP
+.BR version " [" \-short ]
+Muestra la versión, el commit y la versión de Go de la compilación. Con
+.BR \-short ,
+solo el número de versión.
+.TP
+.B help
+Muestra una breve ayuda y termina.
+.SH ENTORNO
+.TP
+.B GORECA_GOLANGCI_LINT
+El ejecutable de golangci\-lint, si no se indica
+.BR \-golangci\-lint .
+.SH ESTADO DE SALIDA
+.TP
+.B 0
+El proyecto se ha calificado y la puntuación alcanza el umbral.
+.TP
+.B 1
+La puntuación está por debajo del umbral indicado con
+.BR \-t .
+.TP
+.B 2
+Se ha producido un error: opciones no válidas, falta un requisito previo o
+una comprobación no se ha podido ejecutar.
+.SH EJEMPLOS
+Calificar el proyecto del directorio actual como Go Report Card:
+.PP
+.RS
+.B ${EXEC_PREFIX}
+.RE
+.PP
+Calificar de forma estricta, mostrar todos los hallazgos y fallar por
+debajo del 80%:
+.PP
+.RS
+.B ${EXEC_PREFIX} \-level high \-v \-t 80
+.RE
+.PP
+Escribir un informe en Markdown y una insignia:
+.PP
+.RS
+.B ${EXEC_PREFIX} \-md informe.md \-svg insignia.svg ~/src/proyecto
+.RE
+.SH VÉASE TAMBIÉN
+.BR golangci\-lint (1),
+.BR gofmt (1),
+.BR go (1)
+.SH LICENCIA
+Este programa se distribuye bajo los términos de la Mozilla Public License
+versión 2.0, publicada por la Mozilla Foundation.
+.SH DISPONIBILIDAD
+La versión más reciente de este programa se encuentra en
+https://github.com/AlphaOne1/${EXEC_PREFIX}.
+Allí también hay una GitHub Action que publica la nota y la insignia desde
+un flujo de trabajo.
+.SH AUTORES
+Los autores y colaboradores figuran en el archivo AUTHORS.md de la
+distribución de las fuentes.
+.SH PROBLEMAS
+Si desea informar de un problema con el programa, cree un informe de error
+en https://github.com/AlphaOne1/${EXEC_PREFIX}/issues.
+.PP
+Describa el error con detalle e indique la versión del programa que utiliza
+(puede mostrarla con
+.BR "${EXEC_PREFIX} version" )
+y el sistema operativo en el que se ejecuta.

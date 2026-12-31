@@ -1,0 +1,96 @@
+# SPDX-FileCopyrightText: 2027 The goreca contributors.
+# SPDX-License-Identifier: MPL-2.0
+
+name: Bug report
+description: Report a wrong grade, a crash or another malfunction of goreca or its action.
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Thanks for taking the time to report a problem. Please report
+        security vulnerabilities privately instead, see the security policy.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened, and what did you expect to happen instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: >-
+        Command line or workflow step used, and the graded project (a link to
+        a public repository, if possible).
+      placeholder: |
+        1. goreca -level high -v
+        2. in https://github.com/<owner>/<repo>
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The output of goreca (text report, error messages), with -v if applicable.
+      render: text
+
+  - type: input
+    id: goreca-version
+    attributes:
+      label: goreca version
+      description: Output of "goreca version" or the action reference.
+      placeholder: v0.1.0 or AlphaOne1/goreca@v0.1.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: level
+    attributes:
+      label: Level
+      options:
+        - classic
+        - normal
+        - high
+        - extreme
+    validations:
+      required: true
+
+  - type: dropdown
+    id: usage
+    attributes:
+      label: Used as
+      options:
+        - command line
+        - GitHub action
+        - Forgejo action
+        - library (package grade)
+    validations:
+      required: true
+
+  - type: input
+    id: golangci-version
+    attributes:
+      label: golangci-lint version
+      description: Output of "golangci-lint --version".
+
+  - type: input
+    id: go-version
+    attributes:
+      label: Go version
+      description: Output of "go version".
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux
+        - macOS
+        - Windows
+        - other

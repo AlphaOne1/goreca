@@ -1,0 +1,233 @@
+.\" SPDX-FileCopyrightText: 2027 The goreca contributors.
+.\" SPDX-License-Identifier: MPL-2.0
+.\" -*- mode: troff; coding: UTF-8 -*-
+.TH ${PROJECT_NAME_UC} 1 "${GIT_REF_DATE}" "${PROJECT_NAME} Version ${GIT_TAG}" "${PROJECT_NAME}"
+.SH BEZEICHNUNG
+${EXEC_PREFIX} \- Go\-Projekte bewerten wie Go Report Card
+.SH ÜBERSICHT
+.B ${EXEC_PREFIX}
+.RI [ Optionen ]
+.RI [ Verzeichnis ]
+.br
+.B ${EXEC_PREFIX} run
+.RI [ Optionen ]
+.RI [ Verzeichnis ]
+.br
+.B ${EXEC_PREFIX} version
+.RB [ \-short ]
+.br
+.B ${EXEC_PREFIX} help
+.SH BESCHREIBUNG
+.I ${PROJECT_NAME}
+bewertet das Go\-Projekt in
+.I Verzeichnis
+(Standard: das aktuelle Verzeichnis) mit einer Note zwischen A+ und F, wie
+es Go Report Card getan hat, aber ohne zentralen Dienst.
+Die Analyse übernimmt
+.BR golangci\-lint (1)
+in Version 2, das installiert sein muss; die Formatprüfung
+(\fBgofmt \-s\fR) ist eingebaut.
+.PP
+Der Prozentwert eines Checks ist der Anteil der bewerteten Dateien ohne
+Befund (bei einem Projekt aus nur einer Datei: der Anteil der Zeilen ohne
+Befund). Die Punktzahl ist das gewichtete Mittel aller Checks.
+Die Noten sind A+ über 90%, A über 80%, B über 70%, C über 60%,
+D über 50%, E über 40% und sonst F.
+.PP
+Bewertet werden alle
+.IR .go \-Dateien,
+außer denen in
+.IR vendor ,
+.IR testdata ,
+.IR third_party ,
+.I Godeps
+und in Verzeichnissen, die mit einem Punkt oder Unterstrich beginnen, sowie
+außer generierten Dateien. Repositories mit mehreren Go\-Modulen werden
+vollständig bewertet. Eine golangci\-lint\-Konfiguration im Projekt wird
+ignoriert, die Note hängt nur von der Stufe ab.
+.SH STUFEN
+.TP
+.B classic
+Die Checks und Gewichte von Go Report Card: gofmt \-s (30%),
+go vet (30%), gocyclo mit Komplexität über 15 (10%), ineffassign (10%),
+Lizenz (5%) und misspell (nur informativ). Das ist der Standard.
+.TP
+.B normal
+golangci\-lint mit seinen eingebauten Standardeinstellungen.
+.TP
+.B high
+golangci\-lint mit nahezu allen Lintern und strengen Einstellungen.
+.TP
+.B extreme
+golangci\-lint mit allen Lintern, außer veralteten, die durch einen
+Nachfolger ersetzt wurden.
+.PP
+In den Stufen außer
+.B classic
+setzt sich die Punktzahl aus gofmt (30%), golangci\-lint (65%) und Lizenz
+(5%) zusammen. Eine Datei besteht den golangci\-lint\-Check nicht, sobald
+ein Linter darin einen Befund meldet.
+.SH OPTIONEN
+.TP
+.BI \-d " Verzeichnis"
+Bewertet das Projekt in
+.IR Verzeichnis .
+Kann auch als Argument angegeben werden. Standard ist
+.BR . .
+.TP
+.BI \-level " Stufe\fR, " \-l " Stufe"
+Bewertungsstufe:
+.BR classic ,
+.BR normal ,
+.B high
+oder
+.BR extreme .
+Standard ist
+.BR classic .
+.TP
+.BI \-t " Prozent"
+Mit Status 1 beenden, wenn die Punktzahl unter
+.I Prozent
+(0 bis 100) liegt. Standard ist
+.BR 0 .
+.TP
+.B \-v
+Alle Befunde im Textbericht auflisten.
+.TP
+.B \-j
+Den JSON\-Bericht statt des Textberichts auf die Standardausgabe schreiben.
+.TP
+.BI \-o " Datei"
+Den JSON\-Bericht in
+.I Datei
+schreiben. Er ist kompatibel zur Ausgabe von goreportcard\-cli.
+.TP
+.BI \-md " Datei"
+Einen Markdown\-Bericht in
+.I Datei
+schreiben.
+.TP
+.BI \-svg " Datei"
+Ein SVG\-Badge in
+.I Datei
+schreiben.
+.TP
+.BI \-shields " Datei"
+Ein shields.io\-Endpoint\-JSON für ein Badge in
+.I Datei
+schreiben.
+.TP
+.BI \-label " Text"
+Beschriftung der Badges. Standard ist
+.BR "go report" ,
+gefolgt von der Stufe, falls diese nicht
+.B classic
+ist.
+.TP
+.BI \-badge\-url " URL"
+Badge\-Bild, das in den Markdown\-Bericht eingebettet wird.
+.TP
+.BI \-url\-base " URL"
+Präfix für Links auf Dateien im Markdown\-Bericht, z.\~B.
+.IR https://github.com/owner/repo/blob/<commit>/ .
+.TP
+.BI \-outputs " Datei"
+Die Ergebnisse als
+.IR Schlüssel=Wert \-Zeilen
+(grade, score, files, issues, level) an
+.I Datei
+anhängen, z.\~B. an die Ausgabedatei eines GitHub\-Actions\-Schritts.
+.TP
+.BI \-golangci\-lint " Pfad"
+Das golangci\-lint\-Programm. Standard ist
+.B golangci\-lint
+im
+.BR PATH .
+.TP
+.BI \-timeout " Dauer"
+Zeitlimit für jeden golangci\-lint\-Lauf, z.\~B.
+.BR 10m ;
+.B 0
+schaltet es ab. Standard ist
+.BR 30m .
+.TP
+.BR \-h ", " \-help
+Eine kurze Hilfe ausgeben und beenden.
+.PP
+Die Optionen werden geprüft, bevor die Bewertung beginnt: ein
+ungültiger Wert, ein Ausgabeverzeichnis, das nicht existiert oder nicht beschreibbar
+ist, oder ein fehlendes golangci\-lint werden sofort gemeldet.
+.SH KOMMANDOS
+.TP
+.B run
+Das Projekt bewerten; dasselbe wie der Aufruf von
+.B ${EXEC_PREFIX}
+ohne Kommando.
+.TP
+.BR version " [" \-short ]
+Version, Commit und Go\-Version des Builds ausgeben. Mit
+.B \-short
+nur die Versionsnummer.
+.TP
+.B help
+Eine kurze Hilfe ausgeben und beenden.
+.SH UMGEBUNG
+.TP
+.B GORECA_GOLANGCI_LINT
+Das golangci\-lint\-Programm, falls
+.B \-golangci\-lint
+nicht angegeben ist.
+.SH RÜCKGABEWERT
+.TP
+.B 0
+Das Projekt wurde bewertet, und die Punktzahl erreicht den Schwellwert.
+.TP
+.B 1
+Die Punktzahl liegt unter dem mit
+.B \-t
+angegebenen Schwellwert.
+.TP
+.B 2
+Ein Fehler ist aufgetreten: ungültige Optionen, eine fehlende
+Voraussetzung oder ein Check, der nicht ausgeführt werden konnte.
+.SH BEISPIELE
+Das Projekt im aktuellen Verzeichnis wie Go Report Card bewerten:
+.PP
+.RS
+.B ${EXEC_PREFIX}
+.RE
+.PP
+Streng bewerten, alle Befunde auflisten und unter 80% fehlschlagen:
+.PP
+.RS
+.B ${EXEC_PREFIX} \-level high \-v \-t 80
+.RE
+.PP
+Einen Markdown\-Bericht und ein Badge schreiben:
+.PP
+.RS
+.B ${EXEC_PREFIX} \-md bericht.md \-svg badge.svg ~/src/projekt
+.RE
+.SH SIEHE AUCH
+.BR golangci\-lint (1),
+.BR gofmt (1),
+.BR go (1)
+.SH LIZENZ
+Dieses Programm wird unter den Bedingungen der Mozilla Public License
+Version 2.0, wie von der Mozilla Foundation veröffentlicht, verbreitet.
+.SH VERFÜGBARKEIT
+Die neueste Version dieses Programms ist unter
+https://github.com/AlphaOne1/${EXEC_PREFIX}
+zu finden. Dort gibt es auch eine GitHub Action, die Note und Badge aus
+einem Workflow heraus veröffentlicht.
+.SH AUTOREN
+Autoren und Mitwirkende sind in der Datei AUTHORS.md der Quelldistribution
+aufgeführt.
+.SH FEHLER
+Wenn Sie ein Problem mit dem Programm melden möchten, erstellen Sie bitte
+einen Fehlerbericht unter https://github.com/AlphaOne1/${EXEC_PREFIX}/issues.
+.PP
+Beschreiben Sie den Fehler ausführlich und geben Sie die Version des
+Programms (anzuzeigen mit
+.BR "${EXEC_PREFIX} version" )
+sowie das Betriebssystem an, auf dem das Programm läuft.

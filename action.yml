@@ -1,0 +1,567 @@
+# SPDX-FileCopyrightText: 2027 The goreca contributors.
+# SPDX-License-Identifier: MPL-2.0
+
+name: goreca - Go project grading
+description: Grade Go projects like Go Report Card did, with badge and report, on GitHub and Forgejo.
+author: goreca contributors
+
+branding:
+  icon: award
+  color: green
+
+inputs:
+  working-directory:
+    required: false
+    description: Directory of the Go module to grade.
+    default: .
+  level:
+    required: false
+    description: "Grading level: classic (goreportcard), normal, high or extreme."
+    default: classic
+  threshold:
+    required: false
+    description: Fail if the score (in percent) is below this value. 0 disables the check.
+    default: "0"
+  setup-go:
+    required: false
+    description: Install Go with actions/setup-go. Set to false if Go is already set up.
+    default: "true"
+  go-version:
+    required: false
+    description: >-
+      Go version for actions/setup-go. The default "stable" (latest release)
+      handles projects of any older Go version and is needed to build goreca.
+    default: stable
+  go-version-file:
+    required: false
+    description: >-
+      File (relative to the workspace) for actions/setup-go to read the Go
+      version from, e.g. go.mod. Overrides go-version if set.
+    default: ""
+  golangci-lint-version:
+    required: false
+    description: >-
+      golangci-lint (v2) version to install, e.g. v2.16.0, or "latest". The
+      release binary is downloaded from GitHub and verified against the
+      published checksums. Empty uses a golangci-lint already on the PATH.
+    default: v2.16.0
+  badge-branch:
+    required: false
+    description: >-
+      Branch to publish badge and reports to, e.g. goreca-badges. It is created
+      as needed and holds a single commit. Works on GitHub and Forgejo without
+      extra secrets; on GitHub the job needs "contents: write". Empty disables it.
+    default: ""
+  badge-token:
+    required: false
+    description: Token used to push to badge-branch. Defaults to the automatic token of the workflow run.
+    default: ${{ github.token }}
+  gist-id:
+    required: false
+    description: ID of a GitHub gist to publish the files selected by reports to. Empty disables the upload.
+    default: ""
+  gist-token:
+    required: false
+    description: >-
+      Token with the "gist" scope (classic PAT) or a fine-grained token with
+      gists write permission; the default GITHUB_TOKEN can not write gists.
+    default: ""
+  gist-owner:
+    required: false
+    description: >-
+      Owner (user name) of the gist, used for the badge URL. Defaults to the
+      repository owner; set it for organization repositories, as gists always
+      belong to a user.
+    default: ""
+  file-prefix:
+    required: false
+    description: Prefix of the published files (badge branch and gist). Defaults to the repository name.
+    default: ""
+  reports:
+    required: false
+    description: >-
+      Report files to publish, as JSON array ('["shields", "svg"]') or
+      separated by commas, spaces or newlines: shields (shields.io endpoint),
+      svg (badge), markdown (report) and json (full report). Empty selects by
+      platform: shields on GitHub, svg and markdown on Forgejo. The job summary
+      always shows the full report.
+    default: ""
+  badge-label:
+    required: false
+    description: Badge label. Defaults to "go report" (plus the level, if not classic).
+    default: ""
+  forge:
+    required: false
+    description: >-
+      Hosting platform, for the links in reports and badges: github, forgejo
+      (also Gitea) or auto (detected from the runner environment).
+    default: auto
+  step-summary:
+    required: false
+    description: Add the Markdown report to the job summary (if the platform supports it).
+    default: "true"
+
+outputs:
+  grade:
+    description: The grade (A+ ... F).
+    value: ${{ steps.grade.outputs.grade }}
+  score:
+    description: The score in percent.
+    value: ${{ steps.grade.outputs.score }}
+  report-dir:
+    description: Directory containing the report files selected by reports.
+    value: ${{ steps.grade.outputs.report-dir }}
+  badge-url:
+    description: >-
+      URL of the published badge: the shields.io URL with report shields, else
+      the SVG file with report svg (empty if no badge is published).
+    value: ${{ steps.grade.outputs.badge-url }}
+  report-url:
+    description: URL of the published Markdown report (empty without report markdown or if nothing is published).
+    value: ${{ steps.grade.outputs.report-url }}
+
+runs:
+  using: composite
+  steps:
+    - name: Validate inputs
+      id: validate
+      shell: bash
+      env:
+        WORKDIR: ${{ inputs.working-directory }}
+        LEVEL: ${{ inputs.level }}
+        THRESHOLD: ${{ inputs.threshold }}
+        SETUP_GO: ${{ inputs.setup-go }}
+        GOLANGCI_VERSION: ${{ inputs.golangci-lint-version }}
+        BADGE_BRANCH: ${{ inputs.badge-branch }}
+        GIST_ID: ${{ inputs.gist-id }}
+        FORGE: ${{ inputs.forge }}
+        REPORTS: ${{ inputs.reports }}
+        STEP_SUMMARY: ${{ inputs.step-summary }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      run: |
+        # Check all inputs and prerequisites before Go and golangci-lint are
+        # set up, which takes minutes. All problems are reported at once.
+        errors=0
+        fail() { echo "::error::$*"; errors=$((errors + 1)); }
+
+        [ -d "$WORKDIR" ] || fail "working-directory \"$WORKDIR\" does not exist"
+
+        case "$(printf '%s' "$LEVEL" | tr '[:upper:]' '[:lower:]')" in
+          classic|normal|high|extreme) ;;
+          *) fail "level \"$LEVEL\" is unknown (valid: classic, normal, high, extreme)" ;;
+        esac
+
+        if ! [[ "$THRESHOLD" =~ ^[0-9]+([.][0-9]+)?$ ]] || awk -v t="$THRESHOLD" 'BEGIN { exit !(t > 100) }'; then
+          fail "threshold \"$THRESHOLD\" is no number between 0 and 100"
+        fi
+
+        for flag in "setup-go=$SETUP_GO" "step-summary=$STEP_SUMMARY"; do
+          case "${flag#*=}" in
+            true|false) ;;
+            *) fail "${flag%%=*} must be true or false, not \"${flag#*=}\"" ;;
+          esac
+        done
+
+        if [ "$SETUP_GO" = "false" ] && ! command -v go > /dev/null; then
+          fail "setup-go is false, but no go command is in PATH"
+        fi
+
+        if [ -z "$GOLANGCI_VERSION" ]; then
+          command -v golangci-lint > /dev/null ||
+            fail "golangci-lint-version is empty, but golangci-lint is required and not in PATH"
+        elif ! [[ "$GOLANGCI_VERSION" =~ ^(latest|v2[.][0-9]+[.][0-9]+)$ ]]; then
+          fail "golangci-lint-version \"$GOLANGCI_VERSION\" is invalid: goreca requires golangci-lint v2 (e.g. v2.16.0 or latest)"
+        fi
+
+        if [ "$FORGE" = "auto" ]; then
+          FORGE=github
+          if [ -n "${FORGEJO_ACTIONS:-}" ] || [ -n "${GITEA_ACTIONS:-}" ]; then
+            FORGE=forgejo
+          fi
+        fi
+
+        case "$FORGE" in
+          github|forgejo) ;;
+          *) fail "forge \"$FORGE\" is unknown (valid: auto, github, forgejo)" ;;
+        esac
+
+        # reports: JSON array, or separated by commas, spaces or newlines
+        list="${REPORTS//[][\",\']/ }"
+        read -r -a words <<< "${list//$'\n'/ }"
+        reports=""
+        for report in "${words[@]}"; do
+          case "$report" in
+            shields|svg|markdown|json)
+              case " $reports " in
+                *" $report "*) ;;
+                *) reports="${reports:+$reports }$report" ;;
+              esac
+              ;;
+            *) fail "reports: \"$report\" is unknown (valid: shields, svg, markdown, json)" ;;
+          esac
+        done
+        if [ "${#words[@]}" -eq 0 ] && [ -n "${REPORTS//[[:space:]]/}" ]; then
+          fail "reports \"$REPORTS\" selects no report; leave it empty for the default of the platform"
+        fi
+        if [ -z "$reports" ]; then
+          case "$FORGE" in
+            forgejo) reports="svg markdown" ;; # no job summary: the report is linked from the badge
+            *) reports="shields" ;;            # the badge links to the workflow runs
+          esac
+        fi
+
+        if [ -n "$BADGE_BRANCH" ]; then
+          if ! git check-ref-format --branch "$BADGE_BRANCH" > /dev/null 2>&1; then
+            fail "badge-branch \"$BADGE_BRANCH\" is no valid branch name"
+          elif [ "$BADGE_BRANCH" = "$DEFAULT_BRANCH" ] || [ "refs/heads/$BADGE_BRANCH" = "$GITHUB_REF" ]; then
+            fail "badge-branch \"$BADGE_BRANCH\" must be a dedicated branch, it is overwritten on every run"
+          fi
+        fi
+
+        if [ -n "$GIST_ID" ]; then
+          if [ "$FORGE" != "github" ]; then
+            fail "gist-id is set, but gists are only available on GitHub; use badge-branch"
+          elif ! [[ "$GIST_ID" =~ ^[0-9a-fA-F]+$ ]]; then
+            fail "gist-id \"$GIST_ID\" is invalid: it is the hexadecimal last part of the gist URL"
+          elif ! command -v gh > /dev/null; then
+            fail "gist-id is set, but the GitHub CLI (gh) is not installed on this runner"
+          fi
+        fi
+
+        if [ "$errors" -gt 0 ]; then
+          echo "::error::$errors invalid input(s), see above"
+          exit 1
+        fi
+
+        {
+          echo "forge=$FORGE"
+          echo "reports=$reports"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Set up Go
+      if: inputs.setup-go == 'true'
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version: ${{ inputs.go-version-file == '' && inputs.go-version || '' }}
+        go-version-file: ${{ inputs.go-version-file }}
+        check-latest: true
+        cache: false
+
+    - name: Install golangci-lint
+      if: inputs.golangci-lint-version != ''
+      shell: bash
+      env:
+        GOLANGCI_VERSION: ${{ inputs.golangci-lint-version }}
+      run: |
+        # Release binary instead of "go install", as recommended by
+        # golangci-lint: reproducible and much faster than building it.
+        set -euo pipefail
+        repo="https://github.com/golangci/golangci-lint"
+
+        case "$RUNNER_OS" in
+          Linux) os=linux ;;
+          macOS) os=darwin ;;
+          Windows) os=windows ;;
+          *) echo "::error::golangci-lint: unsupported runner OS \"$RUNNER_OS\"; install it yourself and set golangci-lint-version to \"\""; exit 1 ;;
+        esac
+        case "$RUNNER_ARCH" in
+          X64) arch=amd64 ;;
+          ARM64) arch=arm64 ;;
+          X86) arch=386 ;;
+          ARM) arch=armv7 ;;
+          *) echo "::error::golangci-lint: unsupported runner architecture \"$RUNNER_ARCH\"; install it yourself and set golangci-lint-version to \"\""; exit 1 ;;
+        esac
+
+        version="$GOLANGCI_VERSION"
+        if [ "$version" = latest ]; then
+          latest="$(curl -fsSL -o /dev/null -w '%{url_effective}' "$repo/releases/latest")" ||
+            { echo "::error::golangci-lint: cannot determine the latest release from $repo"; exit 1; }
+          version="${latest##*/}"
+        fi
+
+        ext=tar.gz exe=golangci-lint
+        [ "$os" = windows ] && ext=zip exe=golangci-lint.exe
+        name="golangci-lint-${version#v}-$os-$arch"
+        tmp="$RUNNER_TEMP/goreca-golangci"
+        mkdir -p "$tmp"
+
+        for file in "$name.$ext" "golangci-lint-${version#v}-checksums.txt"; do
+          curl -fsSL --retry 3 -o "$tmp/$file" "$repo/releases/download/$version/$file" ||
+            { echo "::error::golangci-lint: cannot download $file of $version; without access to GitHub install golangci-lint yourself and set golangci-lint-version to \"\""; exit 1; }
+        done
+
+        (
+          cd "$tmp"
+          sum=sha256sum
+          command -v sha256sum > /dev/null || sum="shasum -a 256"
+          grep " $name.$ext\$" "golangci-lint-${version#v}-checksums.txt" | $sum -c - > /dev/null
+        ) || { echo "::error::golangci-lint: checksum of $name.$ext does not match the published checksums"; exit 1; }
+
+        bin="$RUNNER_TEMP/goreca-bin"
+        mkdir -p "$bin"
+        if [ "$ext" = zip ]; then
+          unzip -q -j -o "$tmp/$name.$ext" "$name/$exe" -d "$bin"
+        else
+          tar -xzf "$tmp/$name.$ext" -C "$bin" --strip-components=1 "$name/$exe"
+        fi
+        echo "$bin" >> "$GITHUB_PATH"
+        "$bin/$exe" version
+
+    - name: Build goreca
+      shell: bash
+      env:
+        ACTION_REF: ${{ github.action_ref }}
+        # goreca requires the latest Go; download it if an older one is set up
+        GOTOOLCHAIN: auto
+      run: |
+        bin="$RUNNER_TEMP/goreca-bin"
+        mkdir -p "$bin"
+        cd "$GITHUB_ACTION_PATH"
+        ldflags=""
+        if [ -n "$ACTION_REF" ]; then
+          ldflags="-X github.com/AlphaOne1/goreca/internal/version.Override=$ACTION_REF"
+        fi
+        go build -trimpath -ldflags "$ldflags" -o "$bin/goreca$( [ "$RUNNER_OS" = Windows ] && echo .exe )" .
+        echo "$bin" >> "$GITHUB_PATH"
+
+    - name: Grade
+      id: grade
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        # analyze projects requiring a newer Go than the one set up
+        GOTOOLCHAIN: auto
+        LEVEL: ${{ inputs.level }}
+        THRESHOLD: ${{ inputs.threshold }}
+        PREFIX: ${{ inputs.file-prefix }}
+        LABEL: ${{ inputs.badge-label }}
+        WORKDIR: ${{ inputs.working-directory }}
+        FORGE: ${{ steps.validate.outputs.forge }}
+        REPORTS: ${{ steps.validate.outputs.reports }}
+        BADGE_BRANCH: ${{ inputs.badge-branch }}
+        GIST_ID: ${{ inputs.gist-id }}
+        GIST_OWNER: ${{ inputs.gist-owner != '' && inputs.gist-owner || github.repository_owner }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        STEP_SUMMARY: ${{ inputs.step-summary }}
+      run: |
+        out="$RUNNER_TEMP/goreca-report"
+        rm -rf "$out"
+        mkdir -p "$out"
+        # the job summary always gets the full report, independent of reports
+        summary="$RUNNER_TEMP/goreca-summary.md"
+        has() { case " $REPORTS " in *" $1 "*) return 0 ;; esac; return 1; }
+
+        prefix="${PREFIX:-${GITHUB_REPOSITORY##*/}}"
+        prefix="${prefix:-goreca}"
+        server="${GITHUB_SERVER_URL%/}"
+        repo_url="$server/$GITHUB_REPOSITORY"
+
+        wd="${WORKDIR#./}"
+        wd="${wd%/}"
+        if [ "$wd" = "." ]; then wd=""; fi
+
+        case "$FORGE" in
+          github)
+            url_base="$repo_url/blob/$GITHUB_SHA/${wd:+$wd/}"
+            if [ "$server" = "https://github.com" ]; then
+              raw_base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$BADGE_BRANCH"
+            else
+              raw_base="$repo_url/raw/$BADGE_BRANCH"
+            fi
+            branch_report="$repo_url/blob/$BADGE_BRANCH/$prefix.md"
+            ;;
+          forgejo)
+            url_base="$repo_url/src/commit/$GITHUB_SHA/${wd:+$wd/}"
+            raw_base="$repo_url/raw/branch/$BADGE_BRANCH"
+            branch_report="$repo_url/src/branch/$BADGE_BRANCH/$prefix.md"
+            ;;
+        esac
+
+        # the badge shows the state of the default branch: pull requests and
+        # other branches are graded, but publish nothing
+        publish=true
+        if [ -n "$DEFAULT_BRANCH" ] && [ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]; then
+          publish=false
+        fi
+
+        # badge and report URLs point to the badge branch if set, else to the gist
+        files_base=""
+        report_url=""
+        if [ -n "$BADGE_BRANCH" ]; then
+          files_base="$raw_base"
+          has markdown && report_url="$branch_report"
+        elif [ -n "$GIST_ID" ]; then
+          files_base="https://gist.githubusercontent.com/$GIST_OWNER/$GIST_ID/raw"
+          anchor="$(printf '%s' "$prefix.md" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9\n' '-')"
+          has markdown && report_url="https://gist.github.com/$GIST_OWNER/$GIST_ID#file-$anchor"
+        fi
+
+        badge_url=""
+        if [ -n "$files_base" ]; then
+          if has shields; then
+            badge_url="https://img.shields.io/endpoint?url=$files_base/$prefix-badge.json"
+          elif has svg; then
+            badge_url="$files_base/$prefix.svg"
+          fi
+        fi
+
+        args=(-level "$LEVEL" -t "$THRESHOLD" -md "$summary"
+          -url-base "$url_base" -badge-url "$badge_url"
+          -outputs "$GITHUB_OUTPUT")
+        has shields && args+=(-shields "$out/$prefix-badge.json")
+        has svg && args+=(-svg "$out/$prefix.svg")
+        has json && args+=(-o "$out/$prefix.json")
+        if [ -n "$LABEL" ]; then
+          args+=(-label "$LABEL")
+        fi
+
+        set +e
+        goreca "${args[@]}" .
+        code=$?
+        set -e
+
+        if has markdown && [ -f "$summary" ]; then
+          cp "$summary" "$out/$prefix.md"
+        fi
+
+        {
+          echo "exit-code=$code"
+          echo "report-dir=$out"
+          echo "prefix=$prefix"
+          echo "badge-url=$badge_url"
+          echo "report-url=$report_url"
+          echo "publish=$publish"
+        } >> "$GITHUB_OUTPUT"
+
+        if [ "$STEP_SUMMARY" = "true" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -f "$summary" ]; then
+          cat "$summary" >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+    - name: Publish to badge branch
+      # Exit code 2 means the grading itself failed; do not overwrite a
+      # good report with a broken one.
+      if: inputs.badge-branch != '' && steps.grade.outputs.exit-code != '2'
+      shell: bash
+      env:
+        TOKEN: ${{ inputs.badge-token }}
+        BRANCH: ${{ inputs.badge-branch }}
+        PUBLISH: ${{ steps.grade.outputs.publish }}
+        REPORT_DIR: ${{ steps.grade.outputs.report-dir }}
+        PREFIX: ${{ steps.grade.outputs.prefix }}
+        GIT_TERMINAL_PROMPT: "0"
+      run: |
+        if [ "$PUBLISH" != "true" ]; then
+          echo "::notice::not on the default branch, $BRANCH is not updated"
+          exit 0
+        fi
+
+        if [ -z "$TOKEN" ]; then
+          echo "::warning::badge-token is empty, $BRANCH is not updated"
+          exit 0
+        fi
+
+        auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')"
+        echo "::add-mask::$auth"
+        gitc() { git -c "http.extraheader=AUTHORIZATION: basic $auth" "$@"; }
+
+        dir="$RUNNER_TEMP/goreca-branch"
+
+        # The branch holds a single commit: the files of the previous commit
+        # (other prefixes, e.g. of further modules) plus the new reports. The
+        # lease detects concurrent updates, which are retried.
+        for attempt in 1 2 3; do
+          rm -rf "$dir"
+          git init -q "$dir"
+          cd "$dir"
+          git remote add origin "${GITHUB_SERVER_URL%/}/$GITHUB_REPOSITORY.git"
+
+          set +e
+          gitc ls-remote --exit-code origin "refs/heads/$BRANCH" > /dev/null
+          state=$?
+          set -e
+
+          old=""
+          case "$state" in
+            0)
+              gitc fetch -q --depth 1 origin "refs/heads/$BRANCH"
+              git checkout -q FETCH_HEAD
+              old="$(git rev-parse HEAD)"
+              ;;
+            2) ;; # the branch does not exist yet
+            *)
+              echo "::error::cannot access the repository to publish to $BRANCH"
+              exit 1
+              ;;
+          esac
+
+          # replace all files of this prefix, so that reports no longer
+          # selected do not stay behind outdated
+          rm -f "$PREFIX-badge.json" "$PREFIX.svg" "$PREFIX.md" "$PREFIX.json"
+          cp -f "$REPORT_DIR"/* .
+          git add -A
+          tree="$(git write-tree)"
+
+          if [ -n "$old" ] && [ "$tree" = "$(git rev-parse "HEAD^{tree}")" ]; then
+            echo "$BRANCH is up to date"
+            exit 0
+          fi
+
+          commit="$(git -c user.name=goreca -c user.email=goreca@noreply.invalid \
+            commit-tree "$tree" -m "goreca report of $GITHUB_SHA")"
+
+          if gitc push -q --force-with-lease="refs/heads/$BRANCH:$old" origin "$commit:refs/heads/$BRANCH"; then
+            echo "updated $BRANCH"
+            exit 0
+          fi
+
+          echo "push failed (attempt $attempt), retrying"
+          sleep $((attempt * 5))
+        done
+
+        echo "::error::cannot push to $BRANCH; on GitHub the job needs the permission \"contents: write\""
+        exit 1
+
+    - name: Upload to gist
+      if: inputs.gist-id != '' && steps.grade.outputs.exit-code != '2'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.gist-token }}
+        GIST_ID: ${{ inputs.gist-id }}
+        PUBLISH: ${{ steps.grade.outputs.publish }}
+        REPORT_DIR: ${{ steps.grade.outputs.report-dir }}
+        PREFIX: ${{ steps.grade.outputs.prefix }}
+      run: |
+        if [ "$PUBLISH" != "true" ]; then
+          echo "::notice::not on the default branch, the gist is not updated"
+          exit 0
+        fi
+
+        # secrets are not available for pull requests from forks or Dependabot
+        if [ -z "$GH_TOKEN" ]; then
+          echo "::warning::gist-id is set, but gist-token is empty, the gist is not updated (the default GITHUB_TOKEN can not write gists)"
+          exit 0
+        fi
+
+        # the gist files are named like the local files, so add them by name;
+        # --add replaces the content of a file already present in the gist
+        cd "$REPORT_DIR"
+        for file in *; do
+          gh gist edit "$GIST_ID" --add "$file"
+        done
+
+        # remove files of this prefix of reports no longer selected; files of
+        # other prefixes (other projects sharing the gist) stay untouched
+        present="$(gh gist view "$GIST_ID" --files)"
+        for file in "$PREFIX-badge.json" "$PREFIX.svg" "$PREFIX.md" "$PREFIX.json"; do
+          if [ ! -e "$file" ] && printf '%s\n' "$present" | grep -qxF "$file"; then
+            gh gist edit "$GIST_ID" --remove "$file"
+          fi
+        done
+
+        echo "updated gist $GIST_ID"
+
+    - name: Result
+      shell: bash
+      env:
+        CODE: ${{ steps.grade.outputs.exit-code }}
+      run: exit "${CODE:-2}"

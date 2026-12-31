@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2027 The goreca contributors.
+# SPDX-License-Identifier: MPL-2.0
+
+name: Feature request
+description: Suggest an idea or an improvement for goreca or its action.
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Which problem would the feature solve? Ex. I'm always frustrated when [...]
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: What do you want to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Alternative solutions or features you have considered.
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Any other context or screenshots about the feature request.

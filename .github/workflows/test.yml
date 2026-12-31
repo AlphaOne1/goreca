@@ -1,0 +1,179 @@
+# SPDX-FileCopyrightText: 2027 The goreca contributors.
+# SPDX-License-Identifier: MPL-2.0
+
+name: Tests
+
+on:
+    push:
+        branches:
+          - master
+    pull_request:
+        branches:
+          - master
+
+# Declare default permissions as read-only.
+permissions: read-all
+
+jobs:
+    Test:
+        strategy:
+            fail-fast: false
+            matrix:
+                # goreca handles platform specifics (paths, line endings), so all
+                # platforms are tested; coverage is reported from Linux only
+                platform:
+                  - macos-latest
+                  - ubuntu-latest
+                  - windows-latest
+        runs-on: ${{matrix.platform}}
+        steps:
+          - name: Harden Runner
+            uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+            with:
+                egress-policy: audit
+
+          - name: Checkout
+            uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            with:
+                fetch-depth: 1
+
+          # same Go version as the release builds: minor version from go.mod with the latest patch release
+          - name: Determine Go Version
+            id: gover
+            uses: ./.github/actions/go-version
+
+          - name: Install Go
+            uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+            with:
+                go-version: ${{ steps.gover.outputs.version }}
+                # goreca's go.mod requires no module; the tools module is the one with downloads
+                cache-dependency-path: tools/go.sum
+                check-latest: true
+
+          - name: Test
+            shell: bash
+            run: go tool -modfile=tools/go.mod gotestsum --junitfile junit.xml -- -race -v `go list ./...` --covermode=atomic --coverpkg=./... --coverprofile=coverage.txt
+
+          - name: Upload test results to Codecov
+            if: ${{ !cancelled() && matrix.platform == 'ubuntu-latest' }}
+            uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+            with:
+                report_type: test_results
+                token: ${{ secrets.CODECOV_TOKEN }}
+
+          - name: Coverage
+            shell: bash
+            run: go tool cover -func=coverage.txt
+
+          - name: Upload coverage to Codecov
+            if: ${{ matrix.platform == 'ubuntu-latest' }}
+            uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+            with:
+                report_type: coverage
+                token: ${{ secrets.CODECOV_TOKEN }}
+
+    # This action is mainly composed of snippets of github.com/jidicula/go-fuzz-action
+    FuzzTest:
+        strategy:
+            fail-fast: false
+            matrix:
+                platform:
+                  - ubuntu-latest
+                packages:
+                  - ./internal/fmtcheck
+                  - ./internal/lint
+        runs-on: ${{ matrix.platform }}
+        steps:
+          - name: Harden Runner
+            uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+            with:
+                egress-policy: audit
+
+          - name: Checkout
+            uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            with:
+                fetch-depth: 1
+
+          # same Go version as the release builds: minor version from go.mod with the latest patch release
+          - name: Determine Go Version
+            id: gover
+            uses: ./.github/actions/go-version
+
+          - name: Install Go
+            uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+            with:
+                go-version: ${{ steps.gover.outputs.version }}
+                # goreca's go.mod requires no module; the tools module is the one with downloads
+                cache-dependency-path: tools/go.sum
+                check-latest: true
+
+          - name: Run Fuzz Test
+            shell: bash
+            env:
+                PACKAGES: ${{ matrix.packages }}
+            run: go test "$PACKAGES" -fuzz="Fuzz" -fuzztime="30s" -fuzzminimizetime="10s" -run "^$"
+
+          - name: Upload fuzz failure seed corpus as run artifact
+            if: failure()
+            uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+            with:
+                name: testdata-${{ strategy.job-index }}
+                if-no-files-found: ignore
+                path: |
+                    **/testdata/fuzz/**
+                    **/testdata/**
+
+          - name: Output message
+            if: failure()
+            shell: bash
+            env:
+                EVENT_NAME: ${{ github.event_name }}
+                SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+                REPOSITORY: ${{ github.repository }}
+                RUN_ID: ${{ github.run_id }}
+                ARTIFACT: testdata-${{ strategy.job-index }}
+            run: |
+                echo "EVENT NAME IS $EVENT_NAME"
+                MESSAGE='Fuzz test failed on commit COMMIT. To troubleshoot locally, use the [GitHub CLI](https://cli.github.com) to download the seed corpus with\n```\ngh run download RUN_ID -n ARTIFACT\n```'
+                MESSAGE="${MESSAGE/RUN_ID/$RUN_ID}"
+                MESSAGE="${MESSAGE/ARTIFACT/$ARTIFACT}"
+                DEEPLINK="https://github.com/${REPOSITORY}/commit/${SHA}"
+                echo -e "${MESSAGE/COMMIT/$DEEPLINK}"
+                echo -e "${MESSAGE/COMMIT/[${SHA:0:8}]($DEEPLINK)}" >> "$GITHUB_STEP_SUMMARY"
+
+    # Runs the GitHub Action of this repository on goreca itself, without
+    # uploading to a gist.
+    Action:
+        strategy:
+            fail-fast: false
+            matrix:
+                level:
+                  - classic
+                  - normal
+                  - high
+                  - extreme
+        runs-on: ubuntu-latest
+        steps:
+          - name: Harden Runner
+            uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+            with:
+                egress-policy: audit
+
+          - name: Checkout
+            uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            with:
+                fetch-depth: 1
+
+          - name: goreca
+            id: goreca
+            uses: ./
+            with:
+                level: ${{ matrix.level }}
+                # goreca must keep its A+ in all levels except extreme
+                threshold: ${{ matrix.level == 'extreme' && '0' || '90' }}
+
+          - name: Show Outputs
+            env:
+                GRADE: ${{ steps.goreca.outputs.grade }}
+                SCORE: ${{ steps.goreca.outputs.score }}
+            run: echo "grade=$GRADE score=$SCORE"

@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2027 The goreca contributors.
+# SPDX-License-Identifier: MPL-2.0
+
+# golangci-lint configuration for the "extreme" level: every linter
+# golangci-lint offers, with default settings.
+#
+# Only deprecated linters that have been superseded by a successor are
+# disabled, as the successor (enabled by "all") reports the same findings:
+#   - exhaustruct -> exhaustruct_v5
+#   - gomodguard  -> gomodguard_v2
+#   - wsl         -> wsl_v5
+
+version: "2"
+
+run:
+    tests: true
+
+linters:
+    default: all
+
+    disable:
+        - exhaustruct
+        - gomodguard
+        - wsl
+
+    exclusions:
+        generated: lax
+        paths:
+            - (^|/)(Godeps|vendor|third_party|testdata)/
+
+issues:
+    max-issues-per-linter: 0
+    max-same-issues: 0

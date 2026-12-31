@@ -1,0 +1,237 @@
+# SPDX-FileCopyrightText: 2027 The goreca contributors.
+# SPDX-License-Identifier: MPL-2.0
+
+name: Compliance Checks
+
+on:
+    push:
+        branches:
+          - master
+    pull_request:
+        branches:
+          - master
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+jobs:
+    CheckSignedOff:
+        if: github.event_name != 'pull_request' || !contains(github.event.pull_request.labels.*.name, 'bypass-dco')
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            pull-requests: read
+        steps:
+          - name: Harden Runner
+            uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+            with:
+                egress-policy: audit
+
+          - name: Checkout
+            uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            with:
+                fetch-depth: 0
+
+          - name: Determine pushed commits
+            if: >
+                github.event_name == 'push'
+            env:
+                # Use GitHub-provided SHAs to build the range for this push
+                BEFORE: ${{ github.event.before }}
+                AFTER: ${{ github.sha }}
+                GH_ACTOR: ${{ github.actor }}
+                GH_PUSHER: ${{ github.event.pusher.name }}
+            run: |
+                set -euo pipefail
+
+                # Bot / web-flow pushes: create empty file so later steps succeed
+                if    echo "$GH_ACTOR"  | grep -Fq '[bot]' \
+                   || echo "$GH_PUSHER" | grep -Fq '[bot]' \
+                   || [ "$GH_PUSHER" = "web-flow" ]
+                then
+                    touch shas.txt
+                    exit 0
+                fi
+
+                if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]
+                then
+                    # New branch or force push without previous SHA
+                    git rev-list --no-merges "$AFTER" > shas.txt
+                else
+                    git rev-list --no-merges "$BEFORE".."$AFTER" > shas.txt
+                fi
+
+          - name: Get PR commits
+            if: github.event_name == 'pull_request'
+            env:
+                GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                REPOSITORY: ${{ github.repository }}
+                PR_NUMBER: ${{ github.event.pull_request.number }}
+            run: |
+                set -euo pipefail
+                
+                # Fetch all commits of the PR with pagination and extract SHAs
+                gh api -H "Accept: application/vnd.github+json" --paginate \
+                    "repos/${REPOSITORY}/pulls/${PR_NUMBER}/commits" \
+                    | jq -r '.[].sha' > shas.txt
+
+          - name: Check for Signed-off-by
+            env:
+                GH_ACTOR: ${{ github.actor }}
+                GH_NAME: ${{ github.event_name == 'push' && github.event.pusher.name
+                                                         || github.event.pull_request.user.login }}
+                GH_NAME_SOURCE: ${{ github.event_name == 'push' && 'github.event.pusher.name'
+                                                                || 'github.event.pull_request.user.login' }}
+            run: |
+                set -euo pipefail
+                missing=""
+
+                while read -r sha
+                do
+                    [ -n "$sha" ] || continue
+
+                    # Skip commits from bots
+                    committer_name=`git log --format=%cn -n 1 "$sha"`
+                    committer_email=`git log --format=%ce -n 1 "$sha"`
+                    if    echo "$committer_name" | grep -Fq '[bot]' \
+                       || [ "$committer_name" = "web-flow" ]        \
+                       || echo "$committer_email" | grep -Eqi 'noreply@github\.com$|@users\.noreply\.github\.com$'
+                    then
+                        echo "Skipping commit $sha from $committer_name <$committer_email>"
+                        continue
+                    fi
+
+                    msg=`git log --format=%B -n 1 "$sha"`
+
+                    if ! printf '%s' "$msg" | grep -Eqi '^[[:space:]]*Signed[- ]off[- ]by:'
+                    then
+                        echo "Commit $sha missing Signed-off-by"
+                        missing="true"
+
+                        printf "%-38s %s" "Committer name:"  "$committer_name"
+                        printf "%-38s %s" "Committer email:" "$committer_email"
+                        printf "%-38s %s" "github.actor:"    "$GH_ACTOR"
+                        printf "%-38s %s" "$GH_NAME_SOURCE:" "$GH_NAME"
+                    fi
+                done < shas.txt
+
+                if [ "$missing" = "true" ]
+                then
+                    echo "DCO check failed for commits"
+                    exit 1
+                fi
+
+                echo "All commits are signed"
+
+    FormatCheck:
+        strategy:
+            matrix:
+                go-version:
+                  - "stable"
+        runs-on: ubuntu-latest
+        steps:
+          - name: Harden Runner
+            uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+            with:
+                egress-policy: audit
+
+          - name: Checkout
+            uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            with:
+                fetch-depth: 1
+
+          - name: Install Go
+            uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+            with:
+                go-version: ${{matrix.go-version}}
+                # goreca's go.mod requires no module; the tools module is the one with downloads
+                cache-dependency-path: tools/go.sum
+
+          - name: FormatCheck
+            run: if [ `go fmt ./... | wc -l` -gt 0 ] ; then echo "Found unformatted code" ; exit 1 ; else exit 0 ; fi
+
+    GolangCI:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            security-events: write
+        steps:
+          - name: Harden Runner
+            uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+            with:
+                egress-policy: audit
+
+          - name: Checkout
+            uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            with:
+                fetch-depth: 1
+
+          - name: Install Go
+            uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+            with:
+                go-version: stable
+                # goreca's go.mod requires no module; the tools module is the one with downloads
+                cache-dependency-path: tools/go.sum
+
+          - name: Run golangci-lint
+            uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
+            with:
+                version: latest
+                args: --timeout=5m --output.sarif.path=golangci-lint-results.sarif --output.text.path=stdout
+
+          - name: Upload golangci-lint results to GitHub Security tab
+            uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+            with:
+                sarif_file: golangci-lint-results.sarif
+
+    REUSE:
+        runs-on: ubuntu-latest
+        steps:
+          - name: Harden Runner
+            uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+            with:
+                egress-policy: audit
+
+          - name: Checkout
+            uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            with:
+                fetch-depth: 1
+
+          - name: REUSE Compliance Check
+            uses: fsfe/reuse-action@676e2d560c9a403aa252096d99fcab3e1132b0f5 #v6.0.0
+
+    StaticCheck:
+        strategy:
+            matrix:
+                go-version:
+                  - "stable"
+        runs-on: ubuntu-latest
+        steps:
+          - name: Harden Runner
+            uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+            with:
+                egress-policy: audit
+
+          - name: Checkout
+            uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            with:
+                fetch-depth: 1
+
+          - name: Install Go
+            uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+            with:
+                go-version: ${{matrix.go-version}}
+                # goreca's go.mod requires no module; the tools module is the one with downloads
+                cache-dependency-path: tools/go.sum
+
+          - name: StaticCheck
+            uses: dominikh/staticcheck-action@9716614d4101e79b4340dd97b10e54d68234e431 # v1.4.1
+            with:
+                version: latest
+                install-go: false
+                cache-key: ${{matrix.go-version}}
+

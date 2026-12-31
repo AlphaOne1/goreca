@@ -1,0 +1,229 @@
+.\" SPDX-FileCopyrightText: 2027 The goreca contributors.
+.\" SPDX-License-Identifier: MPL-2.0
+.\" -*- mode: troff; coding: UTF-8 -*-
+.TH ${PROJECT_NAME_UC} 1 "${GIT_REF_DATE}" "${PROJECT_NAME} Version ${GIT_TAG}" "${PROJECT_NAME}"
+.SH NAME
+${EXEC_PREFIX} \- grade Go projects like Go Report Card
+.SH SYNOPSIS
+.B ${EXEC_PREFIX}
+.RI [ options ]
+.RI [ directory ]
+.br
+.B ${EXEC_PREFIX} run
+.RI [ options ]
+.RI [ directory ]
+.br
+.B ${EXEC_PREFIX} version
+.RB [ \-short ]
+.br
+.B ${EXEC_PREFIX} help
+.SH DESCRIPTION
+.I ${PROJECT_NAME}
+grades the Go project in
+.I directory
+(default: the current directory) with a grade between A+ and F, like Go
+Report Card did, but without a central service.
+The analysis is done by
+.BR golangci\-lint (1)
+version 2, which must be installed; the format check
+(\fBgofmt \-s\fR) is built in.
+.PP
+The percentage of a check is the share of graded files without findings
+(for a project consisting of a single file: the share of lines without
+findings). The score is the weighted average of all checks. The grades are
+A+ above 90%, A above 80%, B above 70%, C above 60%, D above 50%, E above
+40% and F otherwise.
+.PP
+Graded are all
+.I .go
+files, except those in
+.IR vendor ,
+.IR testdata ,
+.IR third_party ,
+.I Godeps
+and in directories starting with a dot or an underscore, and except
+generated files. Repositories with several Go modules are graded
+completely. A golangci\-lint configuration in the project is ignored, the
+grade only depends on the level.
+.SH LEVELS
+.TP
+.B classic
+The checks and weights of Go Report Card: gofmt \-s (30%), go vet (30%),
+gocyclo with complexity over 15 (10%), ineffassign (10%), license (5%) and
+misspell (informational). This is the default.
+.TP
+.B normal
+golangci\-lint with its built\-in defaults.
+.TP
+.B high
+golangci\-lint with nearly all linters and strict settings.
+.TP
+.B extreme
+golangci\-lint with all linters, except deprecated ones superseded by a
+successor.
+.PP
+In the levels other than
+.BR classic ,
+the score is made up of gofmt (30%), golangci\-lint (65%) and license (5%).
+A file fails the golangci\-lint check if any linter reports a finding in
+it.
+.SH OPTIONS
+.TP
+.BI \-d " directory"
+Grade the project in
+.IR directory .
+It may also be given as argument. Defaults to
+.BR . .
+.TP
+.BI \-level " level\fR, " \-l " level"
+Grading level:
+.BR classic ,
+.BR normal ,
+.B high
+or
+.BR extreme .
+Defaults to
+.BR classic .
+.TP
+.BI \-t " percent"
+Exit with status 1 if the score is below
+.I percent
+(0 to 100). Defaults to
+.BR 0 .
+.TP
+.B \-v
+List all findings in the text report.
+.TP
+.B \-j
+Write the JSON report to standard output instead of the text report.
+.TP
+.BI \-o " file"
+Write the JSON report to
+.IR file .
+It is compatible with the output of goreportcard\-cli.
+.TP
+.BI \-md " file"
+Write a Markdown report to
+.IR file .
+.TP
+.BI \-svg " file"
+Write an SVG badge to
+.IR file .
+.TP
+.BI \-shields " file"
+Write a shields.io endpoint JSON for a badge to
+.IR file .
+.TP
+.BI \-label " text"
+Label of the badges. Defaults to
+.BR "go report" ,
+followed by the level if it is not
+.BR classic .
+.TP
+.BI \-badge\-url " url"
+Badge image to embed in the Markdown report.
+.TP
+.BI \-url\-base " url"
+Prefix for links to files in the Markdown report, e.g.
+.IR https://github.com/owner/repo/blob/<commit>/ .
+.TP
+.BI \-outputs " file"
+Append the results as
+.I key=value
+lines (grade, score, files, issues, level) to
+.IR file ,
+e.g. the output file of a GitHub Actions step.
+.TP
+.BI \-golangci\-lint " path"
+The golangci\-lint executable. Defaults to
+.B golangci\-lint
+in
+.BR PATH .
+.TP
+.BI \-timeout " duration"
+Timeout for each golangci\-lint run, e.g.
+.BR 10m ;
+.B 0
+disables it. Defaults to
+.BR 30m .
+.TP
+.BR \-h ", " \-help
+Print a short help and exit.
+.PP
+The options are checked before the grading starts: an invalid value, an
+output directory that does not exist or is not writable, or a missing
+golangci\-lint are reported immediately.
+.SH COMMANDS
+.TP
+.B run
+Grade the project; the same as calling
+.B ${EXEC_PREFIX}
+without command.
+.TP
+.BR version " [" \-short ]
+Print the version, the commit and the Go version of the build. With
+.BR \-short ,
+print only the version number.
+.TP
+.B help
+Print a short help and exit.
+.SH ENVIRONMENT
+.TP
+.B GORECA_GOLANGCI_LINT
+The golangci\-lint executable, if
+.B \-golangci\-lint
+is not given.
+.SH EXIT STATUS
+.TP
+.B 0
+The project was graded and the score reaches the threshold.
+.TP
+.B 1
+The score is below the threshold given with
+.BR \-t .
+.TP
+.B 2
+An error occurred: invalid options, a missing prerequisite, or a check
+that failed to run.
+.SH EXAMPLES
+Grade the project in the current directory like Go Report Card:
+.PP
+.RS
+.B ${EXEC_PREFIX}
+.RE
+.PP
+Grade strictly, list all findings and fail below 80%:
+.PP
+.RS
+.B ${EXEC_PREFIX} \-level high \-v \-t 80
+.RE
+.PP
+Write a Markdown report and a badge:
+.PP
+.RS
+.B ${EXEC_PREFIX} \-md report.md \-svg badge.svg ~/src/project
+.RE
+.SH SEE ALSO
+.BR golangci\-lint (1),
+.BR gofmt (1),
+.BR go (1)
+.SH LICENSE
+This program is distributed under the terms of the Mozilla Public License
+Version 2.0 as published by the Mozilla Foundation.
+.SH AVAILABILITY
+The latest version of this program can be found at
+https://github.com/AlphaOne1/${EXEC_PREFIX}.
+It also provides a GitHub Action, which publishes grade and badge from a
+workflow.
+.SH AUTHORS
+Authors and contributors are listed in the AUTHORS.md file in the source
+distribution.
+.SH BUGS
+If you want to report a problem with the program, please create a bug report
+at https://github.com/AlphaOne1/${EXEC_PREFIX}/issues.
+.PP
+Provide a detailed description of the bug, the version of the program you
+are running (use
+.B ${EXEC_PREFIX} version
+to display this information), and the operating system on which the program
+is running.

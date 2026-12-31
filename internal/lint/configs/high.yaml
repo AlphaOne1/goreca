@@ -1,0 +1,89 @@
+# SPDX-FileCopyrightText: 2027 The goreca contributors.
+# SPDX-License-Identifier: MPL-2.0
+
+# golangci-lint configuration for the "high" level. A copy of this file is the
+# golangci-lint configuration of the goreca repository (.golangci.yaml), so CI
+# and the published grade of goreca apply the same standard.
+#
+# The configuration applies to arbitrary projects:
+#   - depguard and gomodguard_v2: allow/block lists of imported packages and
+#     modules only make sense for one project, both linters are disabled.
+#   - exclusions.warn-unused disabled, as generic rules may not match.
+
+version: "2"
+
+run:
+    tests: true
+
+linters:
+    default: all
+
+    disable:
+        - depguard
+        - exhaustruct
+        - exhaustruct_v5
+        - gomodguard
+        - gomodguard_v2
+        - noinlineerr
+        - wsl
+
+    exclusions:
+        generated: lax
+        paths:
+            - (^|/)(Godeps|vendor|third_party|testdata)/
+
+        rules:
+            - path: _test\.go
+              linters:
+                  - cyclop
+                  - dupword
+                  - funlen
+                  - gocognit
+                  - maintidx
+                  - nestif
+            - path: main_test.go
+              linters:
+                  - gosec
+            - path: (main|server).go
+              linters:
+                  - gochecknoglobals
+            - path: main.go
+              linters:
+                  - funlen
+
+    settings:
+        cyclop:
+            max-complexity: 25
+
+        mnd:
+            ignored-numbers:
+                - "2"
+                - "4"
+
+        nlreturn:
+            block-size: 2
+
+        paralleltest:
+            ignore-missing: true
+
+        testpackage:
+            skip-regexp: internal_test\.go
+
+        varnamelen:
+            max-distance: 10
+            ignore-decls:
+                - w http.ResponseWriter
+                - r *http.Request
+
+        whitespace:
+            multi-func: true
+
+        wsl_v5:
+            disable:
+                - decl
+                - err
+                - leading-whitespace
+
+issues:
+    max-issues-per-linter: 0
+    max-same-issues: 0

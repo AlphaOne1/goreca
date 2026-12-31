@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2027 The goreca contributors.
+# SPDX-License-Identifier: MPL-2.0
+
+# golangci-lint configuration for the "classic" level.
+#
+# It reproduces the linters goreportcard runs: go vet, gocyclo (complexity
+# over 15), ineffassign and misspell. gofmt and the license check are
+# performed natively by goreca.
+
+version: "2"
+
+run:
+    tests: true
+
+linters:
+    default: none
+
+    enable:
+        - govet
+        - gocyclo
+        - ineffassign
+        - misspell
+
+    settings:
+        gocyclo:
+            min-complexity: 15
+
+    exclusions:
+        generated: lax
+        paths:
+            - (^|/)(Godeps|vendor|third_party|testdata)/
+
+issues:
+    max-issues-per-linter: 0
+    max-same-issues: 0

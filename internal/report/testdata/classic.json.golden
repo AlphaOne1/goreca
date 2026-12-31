@@ -1,0 +1,62 @@
+{
+  "checks": [
+    {
+      "name": "gofmt",
+      "description": "",
+      "file_summaries": [
+        {
+          "filename": "a.go",
+          "file_url": "https://example.com/blob/x/a.go",
+          "errors": [
+            {
+              "line_number": 3,
+              "error_string": "file is not gofmt -s formatted",
+              "linter": "gofmt"
+            }
+          ]
+        }
+      ],
+      "weight": 0.3,
+      "percentage": 0.5,
+      "error": ""
+    },
+    {
+      "name": "go_vet",
+      "description": "",
+      "file_summaries": null,
+      "weight": 0.3,
+      "percentage": 1,
+      "error": ""
+    },
+    {
+      "name": "license",
+      "description": "",
+      "file_summaries": [
+        {
+          "filename": "",
+          "file_url": "https://choosealicense.com/",
+          "errors": null
+        }
+      ],
+      "weight": 0.05,
+      "percentage": 0,
+      "error": ""
+    },
+    {
+      "name": "misspell",
+      "description": "",
+      "file_summaries": null,
+      "weight": 0,
+      "percentage": 1,
+      "error": ""
+    }
+  ],
+  "average": 0.85,
+  "GradeFromPercentage": "A",
+  "files": 2,
+  "issues": 1,
+  "did_error": false,
+  "level": "classic",
+  "goreca_version": "v0.1.0",
+  "generated_at": "2026-12-24T18:30:00Z"
+}

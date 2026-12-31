@@ -1,0 +1,438 @@
+# Go Report: F (0.0%)
+
+| | |
+|---|---|
+| Level | `high` |
+| Files | 0 |
+| Files with issues | 0 |
+| golangci-lint | 2.16.0 |
+| goreca | v0.1.0 |
+| Generated | 2026-12-24 18:30:00 UTC |
+
+| Check | Weight | Result | Files with findings |
+|---|---:|---:|---:|
+| golangci-lint | 65% | 0.0% | 201 |
+| errcheck | info | 0.0% | 201 |
+| license | 5% | **error** | 0 |
+
+<details><summary><b>golangci-lint</b> (201 files)</summary>
+
+
+
+- `f0.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f1.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f2.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f3.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f4.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f5.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f6.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f7.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f8.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f9.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f10.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f11.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f12.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f13.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f14.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f15.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f16.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f17.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f18.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f19.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f20.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f21.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f22.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f23.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f24.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f25.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f26.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f27.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f28.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f29.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f30.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f31.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f32.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f33.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f34.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f35.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f36.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f37.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f38.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f39.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f40.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f41.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f42.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f43.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f44.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f45.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f46.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f47.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f48.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f49.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f50.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f51.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f52.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f53.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f54.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f55.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f56.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f57.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f58.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f59.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f60.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f61.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f62.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f63.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f64.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f65.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f66.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f67.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f68.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f69.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f70.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f71.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f72.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f73.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f74.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f75.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f76.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f77.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f78.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f79.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f80.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f81.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f82.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f83.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f84.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f85.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f86.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f87.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f88.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f89.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f90.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f91.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f92.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f93.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f94.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f95.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f96.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f97.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f98.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f99.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f100.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f101.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f102.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f103.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f104.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f105.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f106.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f107.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f108.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f109.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f110.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f111.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f112.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f113.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f114.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f115.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f116.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f117.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f118.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f119.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f120.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f121.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f122.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f123.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f124.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f125.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f126.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f127.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f128.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f129.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f130.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f131.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f132.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f133.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f134.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f135.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f136.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f137.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f138.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f139.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f140.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f141.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f142.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f143.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f144.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f145.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f146.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f147.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f148.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f149.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f150.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f151.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f152.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f153.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f154.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f155.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f156.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f157.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f158.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f159.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f160.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f161.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f162.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f163.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f164.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f165.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f166.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f167.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f168.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f169.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f170.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f171.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f172.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f173.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f174.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f175.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f176.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f177.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f178.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f179.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f180.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f181.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f182.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f183.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f184.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f185.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f186.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f187.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f188.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f189.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f190.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f191.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f192.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f193.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f194.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f195.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f196.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f197.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f198.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+- `f199.go`
+  - L1: a &lt;b&gt; \| c (errcheck)
+
+… more findings in the JSON report
+
+</details>
+
+<details><summary><b>license</b> (0 files)</summary>
+
+
+
+```
+cannot read
+directory
+```
+
+
+</details>
+

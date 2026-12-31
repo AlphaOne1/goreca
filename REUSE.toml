@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2027 The goreca contributors.
+# SPDX-License-Identifier: MPL-2.0
+
+version = 1
+
+# expected test outputs, which can not carry a license header themselves
+[[annotations]]
+path = "**/testdata/**.golden"
+SPDX-FileCopyrightText = "2027 The goreca contributors."
+SPDX-License-Identifier = "MPL-2.0"

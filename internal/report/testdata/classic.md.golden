@@ -1,0 +1,37 @@
+# Go Report: A (85.0%)
+
+![go report](https://example.com/badge.svg)
+
+| | |
+|---|---|
+| Level | `classic` |
+| Files | 2 |
+| Files with issues | 1 |
+| goreca | v0.1.0 |
+| Generated | 2026-12-24 18:30:00 UTC |
+
+| Check | Weight | Result | Files with findings |
+|---|---:|---:|---:|
+| gofmt | 30% | 50.0% | 1 |
+| go_vet | 30% | 100.0% | 0 |
+| license | 5% | 0.0% | 0 |
+| misspell | info | 100.0% | 0 |
+
+<details><summary><b>gofmt</b> (1 files)</summary>
+
+
+
+- [a.go](https://example.com/blob/x/a.go)
+  - [L3](https://example.com/blob/x/a.go#L3): file is not gofmt -s formatted
+
+</details>
+
+<details><summary><b>license</b> (0 files)</summary>
+
+
+
+No license file found, see https://choosealicense.com/
+
+
+</details>
+

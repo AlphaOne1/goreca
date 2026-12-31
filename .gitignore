@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2027 The goreca contributors.
+# SPDX-License-Identifier: MPL-2.0
+
+# binaries
+/goreca
+/goreca.exe
+/goreca-bin/
+
+# reports written during local runs
+*.goreca.json
+
+# release tooling (make)
+/goreca-*-*
+/nfpm-*.yaml
+/man/*.1
+/man/*.1.gz
+/*.deb
+/*.rpm
+/junit.xml
+/coverage.txt
+
+/.idea
+/.vscode
+.DS_Store
