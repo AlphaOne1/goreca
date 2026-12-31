@@ -96,7 +96,7 @@
 
 # goreca
 
-**goreca** /ɡoʊˈriːkə/ (*go-REE-ka*), from **Go re**port **ca**rd.
+**goreca** /ɡoʊˈriːkə/ (*go-REE-ka*), from **Go Re**port **Ca**rd.
 
 *Eureka for your Go code.* [Go Report Card](https://github.com/gojp/goreportcard)
 shut down its service on July 1st, 2026. `goreca` brings back the grade and
