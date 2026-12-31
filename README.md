@@ -53,20 +53,18 @@
         <img src="https://codecov.io/gh/AlphaOne1/goreca/graph/badge.svg"
              alt="Code Coverage">
     </a>
-    <!-- TODO: register at https://www.bestpractices.dev and replace <PROJECT_ID>
-    <a href="https://www.bestpractices.dev/projects/<PROJECT_ID>"
+    <a href="https://www.bestpractices.dev/projects/19113"
        rel="external noopener noreferrer"
        target="_blank">
-        <img src="https://www.bestpractices.dev/projects/<PROJECT_ID>/badge"
+        <img src="https://www.bestpractices.dev/projects/19113/badge"
              alt="OpenSSF Best Practices">
     </a>
-    <a href="https://www.bestpractices.dev/projects/<PROJECT_ID>"
+    <a href="https://www.bestpractices.dev/projects/19113"
        rel="external noopener noreferrer"
        target="_blank">
-        <img src="https://www.bestpractices.dev/projects/<PROJECT_ID>/baseline"
+        <img src="https://www.bestpractices.dev/projects/19113/baseline"
              alt="OpenSSF Baseline">
     </a>
-    -->
     <a href="https://scorecard.dev/viewer/?uri=github.com/AlphaOne1/goreca"
        rel="external noopener noreferrer"
        target="_blank">
