@@ -81,8 +81,10 @@ jobs:
             with:
                 sarif_file: results.sarif
 
-    # goreca grades itself with its own GitHub Action and publishes the badge
-    # to the gist shared with the other projects of the maintainer.
+    # goreca grades itself with its own GitHub Action and publishes two badges
+    # to the gist shared with the other projects of the maintainer: classic
+    # (identical to the old Go Report Card badge) and high, as a showcase.
+    # Each level has its own file prefix; the repository ID survives renames.
     GoReportCard:
         runs-on: ubuntu-latest
         steps:
@@ -96,12 +98,21 @@ jobs:
             with:
                 persist-credentials: false
 
-          - name: Grade with goreca
+          - name: Grade with goreca (classic)
+            uses: ./
+            with:
+                level: classic
+                gist-id: 0f47fabbef81ed7bcc00e34da9d5d78a
+                gist-token: ${{ secrets.GIST_SECRET_TOKEN }}
+                file-prefix: goreca-${{ github.repository_id }}-classic
+
+          - name: Grade with goreca (high)
             uses: ./
             with:
                 level: high
+                # Go and golangci-lint were set up by the previous step
+                setup-go: false
+                golangci-lint-version: ''
                 gist-id: 0f47fabbef81ed7bcc00e34da9d5d78a
                 gist-token: ${{ secrets.GIST_SECRET_TOKEN }}
-                # one file per project in the shared gist, like the other
-                # projects; the repository ID survives renames
-                file-prefix: goreca-${{ github.repository_id }}
+                file-prefix: goreca-${{ github.repository_id }}-high
