@@ -35,12 +35,10 @@
         <img src="https://github.com/AlphaOne1/goreca/actions/workflows/security.yml/badge.svg"
              alt="Security Pipeline Result">
     </a>
-    <!-- TODO: replace <REPO_ID> with the repository ID of goreca once the
-         repository exists (gh api repos/AlphaOne1/goreca --jq .id) -->
     <a href="https://github.com/AlphaOne1/goreca/actions/workflows/scorecard.yml"
        rel="external noopener noreferrer"
        target="_blank">
-        <img src="https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/AlphaOne1/0f47fabbef81ed7bcc00e34da9d5d78a/raw/goreca-<REPO_ID>-badge.json"
+        <img src="https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/AlphaOne1/0f47fabbef81ed7bcc00e34da9d5d78a/raw/goreca-1519184834-badge.json"
              alt="Go Report (goreca, level high)">
     </a>
     <a href="https://app.codecov.io/gh/AlphaOne1/goreca"
