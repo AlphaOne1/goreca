@@ -11,6 +11,10 @@
 #   - exclusions.warn-unused disabled, as generic rules may not match.
 #   - exclusions only contain generic rules for all projects (relaxed
 #     complexity and length limits in tests), never rules for single files.
+#   - nolintlint allows unused directives: the configuration of the graded
+#     project is ignored, a //nolint directive it needs for its own, possibly
+#     stricter settings must not lower the grade. Directives must still name
+#     the linter and give a reason.
 
 version: "2"
 
@@ -56,8 +60,8 @@ linters:
         nlreturn:
             block-size: 2
 
-        paralleltest:
-            ignore-missing: true
+        nolintlint:
+            allow-unused: true
 
         testpackage:
             skip-regexp: internal_test\.go

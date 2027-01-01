@@ -2,6 +2,17 @@
      SPDX-License-Identifier: MPL-2.0
 -->
 
+Release Next
+============
+
+- level `high`: nolintlint allows unused `//nolint` directives. The
+  configuration of the graded project is ignored, so directives needed for its
+  own, stricter settings no longer lower the grade.
+- level `high`: paralleltest reports test functions and subtests missing
+  `t.Parallel()`; tests that must not run in parallel need a
+  `//nolint:paralleltest // reason` directive. This may lower the grade at
+  level `high`.
+
 Release 0.1.2
 =============
 
