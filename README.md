@@ -139,7 +139,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: AlphaOne1/goreca@v0.1.2   # or pin the commit SHA of the release
+      - uses: AlphaOne1/goreca@v0.1.4   # or pin the commit SHA of the release
 ```
 
 That is all it takes for a graded report: every run shows grade and findings
@@ -161,7 +161,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: AlphaOne1/goreca@v0.1.2
+      - uses: AlphaOne1/goreca@v0.1.4
         with:
           badge-branch: goreca-badges
 ```
@@ -223,7 +223,7 @@ For a private repository, shields.io can not read the badge file; pass
 The same action works in Forgejo Actions. Reference it with its full URL:
 
 ```yaml
-      - uses: https://github.com/AlphaOne1/goreca@v0.1.2
+      - uses: https://github.com/AlphaOne1/goreca@v0.1.4
         with:
           badge-branch: goreca-badges
 ```
@@ -264,7 +264,7 @@ branch:
 3. Store the token as repository secret `GIST_TOKEN` and pass both:
 
    ```yaml
-         - uses: AlphaOne1/goreca@v0.1.2
+         - uses: AlphaOne1/goreca@v0.1.4
            with:
              gist-id: 0123456789abcdef0123456789abcdef
              gist-token: ${{ secrets.GIST_TOKEN }}
@@ -322,7 +322,7 @@ to the badge branch and/or the gist.
 | `report-url` | URL of the published Markdown report (empty without `markdown` or if nothing is published) |
 
 ```yaml
-      - uses: AlphaOne1/goreca@v0.1.2
+      - uses: AlphaOne1/goreca@v0.1.4
         id: goreca
         with:
           level: high
@@ -330,7 +330,7 @@ to the badge branch and/or the gist.
       - run: echo "Grade ${{ steps.goreca.outputs.grade }} (${{ steps.goreca.outputs.score }} %)"
 ```
 
-Until version 1.0, reference a release exactly (`@v0.1.2`), as minor
+Until version 1.0, reference a release exactly (`@v0.1.4`), as minor
 releases may still change inputs or scoring. From 1.0 on, a major version
 tag (`@v1`) will follow the latest release of that major version.
 

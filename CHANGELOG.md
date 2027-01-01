@@ -2,6 +2,12 @@
      SPDX-License-Identifier: MPL-2.0
 -->
 
+Release 0.1.4
+=============
+
+- level `high`: varnamelen accepts the idiomatic short names `db *sql.DB` and
+  `tx *sql.Tx`, like `w http.ResponseWriter` and `r *http.Request` before.
+
 Release 0.1.3
 =============
 

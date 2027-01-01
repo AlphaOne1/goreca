@@ -71,6 +71,8 @@ linters:
             ignore-decls:
                 - w http.ResponseWriter
                 - r *http.Request
+                - db *sql.DB
+                - tx *sql.Tx
 
         whitespace:
             multi-func: true
