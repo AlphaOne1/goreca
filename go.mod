@@ -3,4 +3,4 @@
 
 module github.com/AlphaOne1/goreca
 
-go 1.27.0
+go 1.27.5
