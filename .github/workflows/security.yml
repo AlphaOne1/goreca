@@ -72,6 +72,8 @@ jobs:
                 repo-checkout: false
                 go-version-input: ${{ steps.gover.outputs.version }}
                 check-latest: true
+                # goreca's go.mod requires no module, there is no go.sum to key a cache on
+                cache: false
                 output-format: sarif
                 output-file: govulncheck-results.sarif
 
