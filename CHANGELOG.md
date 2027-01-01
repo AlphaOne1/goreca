@@ -2,8 +2,8 @@
      SPDX-License-Identifier: MPL-2.0
 -->
 
-Release Next
-============
+Release 0.1.3
+=============
 
 - level `high`: nolintlint allows unused `//nolint` directives. The
   configuration of the graded project is ignored, so directives needed for its
