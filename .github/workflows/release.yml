@@ -122,12 +122,17 @@ jobs:
                 set -euo pipefail
                 shopt -s nullglob
 
-                gh release upload "$TAG_NAME" \
-                    "$ARTIFACT".tar.xz        \
-                    "$ARTIFACT".zip           \
-                    goreca_*.deb              \
-                    goreca_*.rpm              \
-                    "$ARTIFACT-sbom.spdx.json" --clobber
+                # only the files built for this platform: a tar.xz or a zip archive,
+                # deb and rpm packages only on Linux (nullglob drops unmatched patterns,
+                # plain file names have to be checked explicitly)
+                files=("$ARTIFACT-sbom.spdx.json")
+                for f in "$ARTIFACT".tar.xz "$ARTIFACT".zip goreca_*.deb goreca_*.rpm; do
+                    if [ -e "$f" ]; then
+                        files+=("$f")
+                    fi
+                done
+
+                gh release upload "$TAG_NAME" "${files[@]}" --clobber
 
     Source:
         permissions:
