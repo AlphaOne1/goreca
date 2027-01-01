@@ -6,22 +6,37 @@ Roadmap
 =======
 
 *goreca* covers the use case of Go Report Card without a central service.
-There are some points that could be improved upon:
+This roadmap describes what is planned for the next year (2027) and what is
+deliberately not planned. There are some points that could be improved upon:
 
-Upcoming
---------
+Short Term
+----------
 
-* __Stable Release 1.0__
+* __Further Levels__
 
-  The 0.x releases are used in practice first. Once inputs, outputs and
-  scoring have proven themselves, version 1.0 fixes them, and the GitHub
-  Action gets a major version tag (`@v1`) following the latest release.
+  Additional levels between the existing ones, e.g. between `normal` and
+  `high`, so that projects can raise their standard step by step and show
+  each step with a badge.
 
 * __Prebuilt Binaries for the GitHub Action__
 
   The GitHub Action already installs golangci-lint as release binary, but
   still builds *goreca* from source. Using the goreca release binaries,
   verified via their SLSA provenance, would speed up the Action further.
+
+* __Machine Readable Findings__
+
+  An output in SARIF format would allow uploading the findings to the GitHub
+  code scanning dashboard.
+
+Long Term
+---------
+
+* __Stable Release 1.0__
+
+  The 0.x releases are used in practice first. Once inputs, outputs and
+  scoring have proven themselves, version 1.0 fixes them, and the GitHub
+  Action gets a major version tag (`@v1`) following the latest release.
 
 * __In Design: Scoring of the Strict Levels__
 
@@ -30,10 +45,31 @@ Upcoming
   hard to reach. A scoring that takes the number of findings per line of code
   into account is under consideration.
 
-* __Machine Readable Findings__
+* __In Design: Configurable Scoring in Points__
 
-  An output in SARIF format would allow uploading the findings to the GitHub
-  code scanning dashboard.
+  Instead of the fixed scale from F to A+, each linter could be assigned a
+  number of points, and the result would be shown as the sum reached, e.g.
+  `go report: 180 points`. This needs a point system that is fixed once, so
+  that results stay comparable between projects and versions.
+
+Not Planned
+-----------
+
+* __No Central Service__
+
+  *goreca* runs in the workflows of its users or locally. It will not host
+  reports or badges, nor collect any data of the graded projects.
+
+* __No Own Linters__
+
+  Apart from the format check, all checks are delegated to golangci-lint;
+  new checks are added there, not in *goreca*.
+
+* __No Changes to the Level `classic`__
+
+  The level `classic` keeps the checks, weights and thresholds of Go Report
+  Card, apart from the documented corrections. New scoring ideas go into the
+  other levels.
 
 Community & Documentation
 -------------------------
