@@ -45,7 +45,7 @@ body:
     attributes:
       label: goreca version
       description: Output of "goreca version" or the action reference.
-      placeholder: v0.1.0 or AlphaOne1/goreca@v0.1.0
+      placeholder: v0.1.1 or AlphaOne1/goreca@v0.1.1
     validations:
       required: true
 
