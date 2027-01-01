@@ -2,6 +2,14 @@
      SPDX-License-Identifier: MPL-2.0
 -->
 
+Release 0.1.2
+=============
+
+- level `high`: removed exclusions that were specific to single files (gosec in
+  `main_test.go`, gochecknoglobals in `main.go`/`server.go`, funlen in
+  `main.go`); they exempted any graded project with files of these names.
+  Projects relying on them may get a lower grade at level `high`.
+
 Release 0.1.1
 =============
 

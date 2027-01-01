@@ -9,6 +9,8 @@
 #   - depguard and gomodguard_v2: allow/block lists of imported packages and
 #     modules only make sense for one project, both linters are disabled.
 #   - exclusions.warn-unused disabled, as generic rules may not match.
+#   - exclusions only contain generic rules for all projects (relaxed
+#     complexity and length limits in tests), never rules for single files.
 
 version: "2"
 
@@ -41,15 +43,6 @@ linters:
                   - gocognit
                   - maintidx
                   - nestif
-            - path: main_test.go
-              linters:
-                  - gosec
-            - path: (main|server).go
-              linters:
-                  - gochecknoglobals
-            - path: main.go
-              linters:
-                  - funlen
 
     settings:
         cyclop:
